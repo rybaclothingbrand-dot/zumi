@@ -947,7 +947,10 @@
             <label class="form-label" for="deliveryBranch">Номер відділення або поштомата *</label>
             <input id="deliveryBranch" class="input" type="text" required placeholder="Наприклад: 5" />
           </div>
-
+<div>
+  <label class="form-label" for="orderComment">Коментар до замовлення</label>
+  <textarea id="orderComment" class="input" rows="2" placeholder="Наприклад: зателефонувати після 18:00 або уточнення по доставці"></textarea>
+</div>
           <div style="display:flex; justify-content:space-between; align-items:center; padding-top:6px;">
             <strong>Разом до сплати при отриманні:</strong>
             <span id="cartTotal" class="price">0 грн</span>
@@ -3417,7 +3420,8 @@ filtered.sort((a, b) => Number(Boolean(b.isSeasonal)) - Number(Boolean(a.isSeaso
         deliveryType: document.getElementById('deliveryType').value,
         branch: document.getElementById('deliveryBranch').value.trim(),
         paymentMethod: 'Накладений платіж при отриманні',
-        items: state.cart.map(item => ({
+ comment: (document.getElementById('orderComment')?.value || '').trim(),
+        items: state.cart.map(item => ({ 
           name: item.name,
           qty: Number(item.qty),
           price: Number(item.price),
