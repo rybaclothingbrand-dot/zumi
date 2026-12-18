@@ -845,7 +845,114 @@
         flex: 0 0 40px;
       }
     }
-  </style>
+ :root,
+[data-theme="newyear"] {
+  --bg: #0c1622;
+  --surface: #142334;
+  --surface-2: #1c3047;
+  --text: #f4f7fb;
+  --muted: #b6c6d8;
+  --accent: #e63946;
+  --accent-2: #d4af37;
+  --border: rgba(212, 175, 55, 0.35);
+  --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+[data-theme="zumi"] {
+  --bg: #0b0f17;
+  --surface: #121926;
+  --surface-2: #192336;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #3b82f6;
+  --accent-2: #06b6d4;
+  --border: rgba(59, 130, 246, 0.28);
+  --shadow: 0 14px 34px rgba(2, 6, 23, 0.55);
+}
+
+[data-theme="light"] {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-2: #edf1f7;
+  --text: #0f172a;
+  --muted: #475569;
+  --accent: #2563eb;
+  --accent-2: #0284c7;
+  --border: rgba(15, 23, 42, 0.12);
+  --shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.card,
+.product-card,
+.panel,
+.modal-content,
+.owner-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+input,
+select,
+textarea {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.btn-primary,
+button[type="submit"] {
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  color: #ffffff;
+  border: none;
+}
+
+[data-theme="zumi"] .badge,
+[data-theme="zumi"] .tag {
+  background: rgba(59, 130, 246, 0.14);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+[data-theme="light"] .badge,
+[data-theme="light"] .tag {
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+} </style> 
+  <script>
+  (function () {
+    const KEY = 'zumi_theme';
+    const ALLOWED = ['newyear', 'zumi', 'light'];
+
+    function setTheme(theme) {
+      const value = ALLOWED.includes(theme) ? theme : 'newyear';
+      document.documentElement.setAttribute('data-theme', value);
+      try { localStorage.setItem(KEY, value); } catch (e) {}
+      const select = document.getElementById('themeSelect');
+      if (select && select.value !== value) select.value = value;
+    }
+
+    window.setZumiTheme = setTheme;
+    setTheme((function () {
+      try { return localStorage.getItem(KEY); } catch (e) { return null; }
+    })() || 'newyear');
+
+    document.addEventListener('DOMContentLoaded', function () {
+      const select = document.getElementById('themeSelect');
+      if (!select) return;
+      select.value = document.documentElement.getAttribute('data-theme') || 'newyear';
+      select.addEventListener('change', function (e) { setTheme(e.target.value); });
+    });
+  })();
+</script>
 </head>
 <body>
   <header>
@@ -855,12 +962,16 @@
         <span class="brand-badge">NOVA POSHTA • ПІСЛЯПЛАТА</span>
       </div>
 
-      <div class="header-actions">
+      <div class="header-actions"> 
+        <select id="themeSelect" class="btn" aria-label="Тема оформлення">
+  <option value="newyear">Новорічна</option>
+  <option value="zumi">Zumi</option>
+  <option value="light">Світла</option>
+</select>
         <div class="catalog-dropdown-wrap">
           <button id="catalogMenuBtn" class="btn" type="button">☰ Каталог</button>
           <div id="catalogMenu" class="catalog-menu"></div>
         </div>
-        <button id="themeToggleBtn" class="btn" type="button">🎄 Тема: Стандарт</button>
         <button id="openOwnerBtn" class="btn" type="button">🔐 Кабінет власника</button>
         <button id="openCartBtn" class="btn btn-primary" type="button">
           🛒 Кошик (<span id="cartCount">0</span>)
@@ -997,7 +1108,8 @@
         </div>
 
         <form id="addProductForm" class="admin-section">
-          <h4>➕ Додати новий товар</h4>
+          <h4>➕ Додати новий товар</h4> 
+          <input type="hidden" id="editProductId" value="">
           <div class="form-grid">
             <div>
               <label class="form-label" for="prodName">Назва товару *</label>
@@ -3567,6 +3679,7 @@ filtered.sort((a, b) => Number(Boolean(b.isSeasonal)) - Number(Boolean(a.isSeaso
           </div>
          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
        <button class="btn" type="button" data-season-id="${prod.id}">${prod.isSeasonal ? '★ Сезонний' : '☆ У сезон'}</button>
+       <button class="btn" type="button" data-edit-id="${prod.id}">Редагувати</button>
        <button class="btn" type="button" data-del-id="${prod.id}">Видалити</button>
      </div>
         `;
@@ -3586,6 +3699,9 @@ filtered.sort((a, b) => Number(Boolean(b.isSeasonal)) - Number(Boolean(a.isSeaso
           renderCatalogMenu();
           renderOwnerProducts();
         });
+        row.querySelector('[data-edit-id]').addEventListener('click', () => {
+      startEditProduct(prod.id);
+    });
         list.appendChild(row);
       });
     }
@@ -3634,8 +3750,26 @@ filtered.sort((a, b) => Number(Boolean(b.isSeasonal)) - Number(Boolean(a.isSeaso
         showStatus(statusEl, 'err', `Помилка тесту: ${err.message}`);
       }
     });
-
-    document.getElementById('addProductForm').addEventListener('submit', (e) => {
+  function startEditProduct(id) {
+  const prod = state.products.find(p => String(p.id) === String(id));
+  if (!prod) return;
+  document.getElementById('editProductId').value = prod.id;
+  document.getElementById('prodName').value = prod.name || '';
+  document.getElementById('prodCategory').value = prod.category || '';
+  document.getElementById('prodPrice').value = prod.price ?? '';
+  document.getElementById('prodDiscount').value = prod.discountPercent ?? 0;
+  document.getElementById('prodDesc').value = prod.description || '';
+  document.getElementById('prodImageUrl').value = prod.images?.[0] || '';
+  state.draftPhotos = Array.isArray(prod.images) ? [...prod.images] : [];
+  document.getElementById('prodBenefits').value = Array.isArray(prod.benefits) ? prod.benefits.join('\n') : '';
+  document.getElementById('prodSpecs').value = Array.isArray(prod.specs) ? prod.specs.join('\n') : '';
+  if (typeof renderDraftPhotosPreview === 'function') renderDraftPhotosPreview();
+  if (typeof updateDiscountHint === 'function') updateDiscountHint();
+  const btn = document.querySelector('#addProductForm button[type="submit"]');
+  if (btn) btn.textContent = 'Зберегти зміни';
+  document.getElementById('addProductForm').scrollIntoView({ behavior: 'smooth' });
+}
+    document.getElementById('addProductForm').addEventListener('submit', (e) => { 
       e.preventDefault();
       const statusEl = document.getElementById('ownerStatusMsg');
       const typedUrl = document.getElementById('prodImageUrl').value.trim();
@@ -3646,25 +3780,41 @@ filtered.sort((a, b) => Number(Boolean(b.isSeasonal)) - Number(Boolean(a.isSeaso
         .split('\n').map(s => s.trim()).filter(Boolean);
       const specs = document.getElementById('prodSpecs').value
         .split('\n').map(s => s.trim()).filter(Boolean);
-
+const editId = document.getElementById('editProductId')?.value.trim();
+    const updatedFields = {
+      name: document.getElementById('prodName').value.trim(),
+      category: document.getElementById('prodCategory').value,
+      price: Number(document.getElementById('prodPrice').value),
+      discountPercent: Number(document.getElementById('prodDiscount').value),
+      images,
+      description: document.getElementById('prodDesc').value.trim(),
+      benefits,
+      specs
+    };
+    let editIndex = -1;
+    let prevProduct = null;
+   if (editId) {
+      editIndex = state.products.findIndex(p => String(p.id) === String(editId));
+      if (editIndex !== -1) {
+        prevProduct = state.products[editIndex];
+        state.products[editIndex] = { ...prevProduct, ...updatedFields };
+      }
+    } else {
       const newProd = {
         id: 'p_' + Date.now(),
-        name: document.getElementById('prodName').value.trim(),
-        category: document.getElementById('prodCategory').value,
-        price: Number(document.getElementById('prodPrice').value),
-        discountPercent: Number(document.getElementById('prodDiscount').value),
         isHit: false,
-        images,
-        description: document.getElementById('prodDesc').value.trim(),
-        benefits,
-        specs
+        ...updatedFields
       };
-
       state.products.unshift(newProd);
+    }
       try {
         saveState();
-      } catch (err) {
-        state.products.shift();
+      } catch (err) { 
+        if (editId && editIndex !== -1 && prevProduct) {
+  state.products[editIndex] = prevProduct;
+} else if (!editId) {
+  state.products.shift();
+}
         showStatus(
           statusEl,
           'err',
@@ -3681,7 +3831,12 @@ filtered.sort((a, b) => Number(Boolean(b.isSeasonal)) - Number(Boolean(a.isSeaso
       renderCatalogMenu();
       renderOwnerProducts();
       e.target.reset();
-      showStatus(statusEl, 'ok', 'Товар додано в каталог.');
+      if (editId) {
+      document.getElementById('editProductId').value = '';
+      const submitBtn = document.querySelector('#addProductForm button[type="submit"]');
+      if (submitBtn) submitBtn.textContent = 'Додати товар';
+    }
+     showStatus(statusEl, 'ok', editId ? 'Зміни збережено.' : 'Товар додано в каталог.');
     });
 
     document.getElementById('brandLogo').addEventListener('click', () => {
